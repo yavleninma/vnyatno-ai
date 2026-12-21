@@ -21,7 +21,7 @@
 ## Другие задачи
 
 - [Как выбрать ИИ для презентаций, документов и таблиц](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/choose.md)
-- [Как подготовить совещание](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/work.md)
+- [Как проверить договорённости после совещания](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/work.md): найти в расшифровке, кто взял задачу и о каком сроке договорились.
 - [Как защитить один график за минуту](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/study.md)
 - [Как придумать домашний квест](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/life.md)
 - [Как собрать презентацию из Excel или CSV](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/excel.md)
