@@ -62,6 +62,43 @@ class CheckTests(unittest.TestCase):
             status = check.main([str(self.pptx), "--structure"])
         return status, output.getvalue()
 
+    def run_tables(self):
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            status = check.main([str(self.pptx), "--tables"])
+        return status, output.getvalue()
+
+    def test_table_shape_order_and_privacy(self):
+        def row(*values):
+            return "<a:tr>" + "".join(block(v, "a:tc").replace("p:txBody", "a:txBody") for v in values) + "</a:tr>"
+
+        def table(rows):
+            return ('<p:graphicFrame><a:graphic><a:graphicData><a:tbl>'
+                    '<a:tblGrid><a:gridCol/><a:gridCol/></a:tblGrid>' + rows +
+                    '</a:tbl></a:graphicData></a:graphic></p:graphicFrame>')
+
+        first = part("sld", "<p:grpSp>" + table(row("Месяц", "Заказы") + row("Апрель", " ")) +
+                     "</p:grpSp>" + table(row("Итого", "123456")))
+        self.build(first, part("sld", block("Заголовок") + "<p:pic/>"))
+        code, output = self.run_tables()
+        self.assertEqual(code, 0)
+        self.assertEqual(output.splitlines(), [
+            "Слайд 1. Таблица 1. Строк — 2, столбцов — 2, ячеек с текстом — 3.",
+            "Слайд 1. Таблица 2. Строк — 1, столбцов — 2, ячеек с текстом — 2.",
+            "Слайд 2. Таблиц PowerPoint не найдено.",
+        ])
+
+    def test_table_scan_fails_without_partial_result(self):
+        self.build(part("sld", "<p:pic/>"), part("sld", "<p:graphicFrame><a:graphic><a:graphicData>"
+                   "<a:tbl/></a:graphicData></a:graphic></p:graphicFrame>"))
+        code, output = self.run_tables()
+        self.assertEqual(code, 2)
+        self.assertNotIn("Слайд 1", output)
+
+    def test_no_tables_in_pdf_export(self):
+        self.pptx = Path(__file__).with_name("case") / "quarter-review.pptx"
+        self.assertEqual(list(check.tables(self.pptx)), [[], []])
+
     def test_order_runs_and_duplicates(self):
         self.build(slide("4,", "13 мл", "н, 160 тыс."), slide("160 000, 160 тыс. и 3 970 000"))
         code, output = self.run_check(4130000, 3970000, 160000)

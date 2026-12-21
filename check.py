@@ -145,14 +145,39 @@ def structure(path):
         yield blocks, pictures, has_notes
 
 
+def tables(path):
+    """Таблицы DrawingML в слайдах. Считаем сетку, не выводя содержимое ячеек."""
+    for root, _ in slides(path):
+        result = []
+        for table in root.iterfind(".//{*}graphicFrame/{*}graphic/{*}graphicData/{*}tbl"):
+            rows = table.findall("{*}tr")
+            columns = table.findall("{*}tblGrid/{*}gridCol")
+            if not rows or not columns:
+                raise ValueError
+            # У объединённых ячеек длина строки текста не даёт числа столбцов.
+            filled = sum(cell.tag.endswith("}tc") for cell in text_blocks(table))
+            result.append((len(rows), len(columns), filled))
+        yield result
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("pptx", type=Path)
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--facts", type=Path, default=DEFAULT_FACTS, help="файл сумм для сверки")
     mode.add_argument("--structure", action="store_true", help="посчитать блоки и картинки, проверить наличие заметок")
+    mode.add_argument("--tables", action="store_true", help="найти таблицы PowerPoint и показать размеры сетки")
     args = parser.parse_args(argv)
     try:
+        if args.tables:
+            pages = list(tables(args.pptx))
+            for page, items in enumerate(pages, 1):
+                if not items:
+                    print(f"Слайд {page}. Таблиц PowerPoint не найдено.")
+                for index, (height, width, filled) in enumerate(items, 1):
+                    print(f"Слайд {page}. Таблица {index}. Строк — {height}, столбцов — {width}, "
+                          f"ячеек с текстом — {filled}.")
+            return 0
         if args.structure:
             rows = list(structure(args.pptx))
             for page, (blocks, pictures, has_notes) in enumerate(rows, 1):
@@ -168,7 +193,7 @@ def main(argv=None):
         found = scan(args.pptx, (f["rub"] for f in facts))
     except (OSError, ValueError, TypeError, KeyError, BadZipFile, ET.ParseError,
             RuntimeError, EOFError, zlib.error):
-        files = "PPTX и размер презентации" if args.structure else "PPTX, размер презентации и файл фактов"
+        files = "PPTX и размер презентации" if args.structure or args.tables else "PPTX, размер презентации и файл фактов"
         print(f"Ошибка чтения. Проверьте {files}.", file=sys.stderr)
         return 2
     for fact in facts:

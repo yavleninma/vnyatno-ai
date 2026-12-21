@@ -33,6 +33,7 @@
 | Текст выступления, Word или PDF | [Презентация к докладу](guides/talk.md). Отделите то, что аудитория должна увидеть, от того, что вы скажете вслух. |
 | Отчёт в Excel или CSV | [Презентация из таблицы](guides/excel.md). Разберите, как из одних чисел получить три разных ответа про лучший месяц. |
 | Старый PowerPoint | [Переделка PPTX](guides/powerpoint.md). Проверьте, какие обещания из прошлой версии нельзя переносить на новую встречу. |
+| Выгрузка из Gamma | [Перенос в PowerPoint](guides/powerpoint.md#как-перенести-презентацию-из-gamma-в-powerpoint). Найдите слайды с таблицами и проверьте, можно ли менять числа. |
 | Запись лекции или встречи | [Расшифровка](https://vnyatno.pro/transcription?utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=audio). Выберите важные фрагменты и задайте по ним вопросы в чате. |
 | Несколько заметок | [Документ](https://vnyatno.pro/raboty?tab=documents&create=1&utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=doc). Соберите из них записку на одну страницу с выводом в первой строке. |
 | Варианты, которые трудно сравнить | [Таблица](https://vnyatno.pro/raboty?tab=tables&create=1&utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=table). Укажите, что сравнивать, в каких единицах и где оставить пустые ячейки. |
@@ -57,6 +58,8 @@
 [Сделать презентацию для PowerPoint](https://vnyatno.pro/instrumenty/neyroset-dlya-powerpoint?utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=download_pptx) · [Управление подпиской](https://vnyatno.pro/otklyuchit-podpisku)
 
 ## Проверка PPTX на компьютере
+
+Если в презентации много таблиц, команда `python check.py "report.pptx" --tables` покажет, на каких слайдах есть таблицы PowerPoint и каковы размеры их сетки. Текст ячеек не выводится. [Пример проверки и ограничения](guides/powerpoint.md#как-найти-таблицы-в-длинной-презентации).
 
 Мы подготовили маленький тест для любого генератора презентаций. Дайте ему [одну таблицу](case/quarter.csv) и [одно задание](case/task.md). Данные вымышлены. Сравните результат с [разбором](guides/excel.md) или [ответами в JSON](case/facts.json). У двух месяцев одинаковое превышение плана. Заметила ли это нейросеть?
 
