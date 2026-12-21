@@ -10,6 +10,8 @@
 
 Приглашаем изучить восемь практических руководств команды Внятно.про. Выберите свою задачу, скопируйте запрос и проверьте ответ по шагам. Для поиска по материалам есть [указатель llms.txt](llms.txt).
 
+**[Скачать слайд с редактируемой таблицей PowerPoint](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-table.pptx)**. Сравните его с [таблицей на картинке](case/quarter-review.pptx). На одних и тех же вымышленных данных можно проверить, получится ли заменить сумму в ячейке и что произойдёт с итогом за квартал. [Разобрать пример](guides/powerpoint.md#как-выглядит-редактируемая-таблица-powerpoint).
+
 **[Как перевести PDF в PowerPoint и понять, можно ли менять текст](guides/pdf.md)**. Сравните [PDF с таблицей и диаграммой](case/quarter-review.pdf) и [PPTX после конвертации](case/quarter-review.pptx). Для проверки своего файла есть команда `python check.py "report.pptx" --structure`.
 
 **[Как сделать презентацию по тексту доклада на пять минут](guides/talk.md)**. Скачайте [готовый доклад в Word](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-talk.docx) или [скопируйте текст](case/quarter-talk.txt). Соберите три слайда и проверьте, заметила ли нейросеть, что два месяца принесли одинаковую сумму сверх плана.

@@ -99,6 +99,13 @@ class CheckTests(unittest.TestCase):
         self.pptx = Path(__file__).with_name("case") / "quarter-review.pptx"
         self.assertEqual(list(check.tables(self.pptx)), [[], []])
 
+    def test_native_quarter_table(self):
+        self.pptx = Path(__file__).with_name("case") / "quarter-table.pptx"
+        self.assertEqual(list(check.tables(self.pptx)), [[(5, 5, 25)]])
+        code, output = self.run_check(4130000, 3970000, 160000, 110000)
+        self.assertEqual(code, 0)
+        self.assertEqual(output.count("найдено на слайдах 1\n"), 4)
+
     def test_order_runs_and_duplicates(self):
         self.build(slide("4,", "13 мл", "н, 160 тыс."), slide("160 000, 160 тыс. и 3 970 000"))
         code, output = self.run_check(4130000, 3970000, 160000)
