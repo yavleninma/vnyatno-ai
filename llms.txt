@@ -9,14 +9,19 @@
 - [Полный справочник сайта](https://vnyatno.pro/llms-full.txt): подробные описания.
 - [Открытое руководство](https://github.com/yavleninma/vnyatno-ai): просмотр слайдов и скачивание PPTX и PDF.
 
-## Как проверить перенос данных из Word, текста и таблицы
+## Как проверить перенос данных из PDF, Word, текста и таблицы
+
+- [PDF в PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/pdf.md) — два способа получить слайды и проверить наличие в них текста и заметок.
+- [Исходный PDF](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-review.pdf) и [результат конвертации PPTX](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-review.pptx) — две страницы одного учебного отчёта.
+- [Конвертер PDF в PPTX](https://vnyatno.pro/instrumenty/pdf-v-prezentaciyu) сохраняет страницы картинками и переносит доступный текст в заметки.
+- [Создание презентации из документа с ИИ](https://vnyatno.pro/instrumenty/prezentaciya-iz-dokumenta) позволяет утвердить новый план и редактировать слайды.
 
 - [Доклад на пять минут](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/talk.md): пример задания и три слайда с расчётами для выступления.
 - [Текст доклада](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-talk.txt): исходный материал для проверки.
 - [Доклад Word](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-talk.docx): тот же пример с таблицей.
 - [Исходная таблица](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter.csv): выручка, план и возвраты по месяцам.
 - [Проверка фактов](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/facts.json): правильные суммы и границы выводов.
-- [Проверка PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/check.py): локальный поиск чисел в тексте слайдов.
+- [Проверка PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/check.py) — локальная сверка чисел в тексте слайдов или проверка текстовых полей, картинок и наличия заметок с параметром `--structure`.
 
 ## Другие задачи
 

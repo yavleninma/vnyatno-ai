@@ -1,4 +1,4 @@
-"""Синтетические фрагменты Open XML, без данных реальных презентаций."""
+"""Проверки на фрагментах Open XML и учебной презентации из PDF."""
 
 import io
 import json
@@ -14,6 +14,16 @@ import check
 def slide(*runs):
     body = "".join(f"<a:r><a:t>{text}</a:t></a:r>" for text in runs)
     return f'<p:sld xmlns:p="p" xmlns:a="a"><a:p>{body}</a:p></p:sld>'
+
+
+def block(text, tag="p:sp", placeholder=""):
+    props = f'<p:nvSpPr><p:nvPr><p:ph type="{placeholder}"/></p:nvPr></p:nvSpPr>' if placeholder else ""
+    return f"<{tag}>{props}<p:txBody><a:p><a:r><a:t>{text}</a:t></a:r></a:p></p:txBody></{tag}>"
+
+
+def part(kind, content):
+    return (f'<p:{kind} xmlns:p="p" xmlns:a="a"><p:cSld><p:spTree>{content}'
+            f'</p:spTree></p:cSld></p:{kind}>')
 
 
 class CheckTests(unittest.TestCase):
@@ -46,6 +56,12 @@ class CheckTests(unittest.TestCase):
             status = check.main([str(self.pptx), "--facts", str(self.facts)])
         return status, output.getvalue()
 
+    def run_structure(self):
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            status = check.main([str(self.pptx), "--structure"])
+        return status, output.getvalue()
+
     def test_order_runs_and_duplicates(self):
         self.build(slide("4,", "13 мл", "н, 160 тыс."), slide("160 000, 160 тыс. и 3 970 000"))
         code, output = self.run_check(4130000, 3970000, 160000)
@@ -67,3 +83,50 @@ class CheckTests(unittest.TestCase):
         for invalid in ("<bad", slide(" " * (4 * check.MIB)), "<!DOCTYPE x>" + slide("")):
             self.build(invalid, slide("160 000"))
             self.assertEqual(self.run_check(160000)[0], 2)
+
+    def test_pdf_export(self):
+        self.pptx = Path(__file__).with_name("case") / "quarter-review.pptx"
+        code, output = self.run_structure()
+        self.assertEqual(code, 0)
+        self.assertEqual(output.splitlines()[:2], [
+            f"Слайд {i}. Блоков с текстом — 0, картинок — 1. В заметках есть текст." for i in (1, 2)
+        ])
+
+    def test_slide_order_text_cells_and_notes(self):
+        first = part("sld", "<p:grpSp>" + block("Отчёт") + block("  ") + "<p:pic/></p:grpSp>"
+                     + "<a:tbl><a:tr>" + block("Апрель", "a:tc") + "</a:tr></a:tbl>")
+        self.build(first, part("sld", block("Итог")))
+        number = block("2", placeholder="sldNum")
+        field = '<p:sp><p:txBody><a:p><a:fld type="slidenum"><a:t>2</a:t></a:fld></a:p></p:txBody></p:sp>'
+        with ZipFile(self.pptx, "a", ZIP_DEFLATED) as z:
+            for slide_id, target in [(2, "../notesSlides/notesSlide9.xml"), (1, "/ppt/notesSlides/notesSlide8.xml")]:
+                z.writestr(f"ppt/slides/_rels/slide{slide_id}.xml.rels",
+                           f'<Relationships><Relationship Id="n" Type="r/notesSlide" Target="{target}"/></Relationships>')
+            z.writestr("ppt/notesSlides/notesSlide9.xml", part("notes", number + block("Пример", placeholder="body")))
+            z.writestr("ppt/notesSlides/notesSlide8.xml", part("notes", number + field + block(" ", placeholder="body")))
+        self.assertEqual(list(check.structure(self.pptx)), [(2, 1, True), (1, 0, False)])
+
+    def test_no_notes_link_or_external_notes(self):
+        self.build(slide(""), slide(""))
+        with ZipFile(self.pptx, "a") as z:
+            z.writestr("ppt/slides/_rels/slide1.xml.rels", """
+                <Relationships><Relationship Id="n" Type="r/notesSlide"
+                 TargetMode="External" Target="https://example.invalid/notes.xml"/></Relationships>""")
+        code, output = self.run_structure()
+        self.assertEqual(code, 0)
+        self.assertEqual(output.count("В заметках нет текста"), 2)
+
+    def test_notes_respect_part_boundaries_and_limits(self):
+        for target, content in [
+            ("../other/test.xml", part("notes", block("Лишнее"))),
+            ("../notesSlides/test.xml", "<!DOCTYPE x>" + part("notes", "")),
+            ("../notesSlides/test.xml", part("notes", " " * (4 * check.MIB))),
+        ]:
+            with self.subTest(target=target, size=len(content)):
+                self.build(slide("1"), slide("2"))
+                with ZipFile(self.pptx, "a", ZIP_DEFLATED) as z:
+                    z.writestr("ppt/slides/_rels/slide1.xml.rels",
+                               f'<Relationships><Relationship Id="n" Type="r/notesSlide" Target="{target}"/></Relationships>')
+                    z.writestr("ppt/" + target.removeprefix("../"), content)
+                self.assertEqual(self.run_structure()[0], 2)
+                self.assertEqual(self.run_check(1, 2)[0], 0)
