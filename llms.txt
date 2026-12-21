@@ -23,6 +23,7 @@
 - [Создание презентации из документа с ИИ](https://vnyatno.pro/instrumenty/prezentaciya-iz-dokumenta) позволяет утвердить новый план и редактировать слайды.
 
 - [Презентация для совещания из служебной записки](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/meeting.md) — три слайда, задание для нейросети и учебная таблица для проверки срока ожидания.
+- [Как написать речь по готовой презентации PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/talk.md#как-написать-речь-по-готовой-презентации-powerpoint). Два учебных PPTX с заметками и таблицей. Как проверить числа, единицы измерения и выводы перед встречей.
 - [Доклад на пять минут](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/talk.md): пример задания и три слайда с расчётами для выступления.
 - [Текст доклада](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-talk.txt): исходный материал для проверки.
 - [Доклад Word](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-talk.docx): тот же пример с таблицей.
