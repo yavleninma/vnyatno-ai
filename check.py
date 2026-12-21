@@ -1,4 +1,4 @@
-"""Сверка сумм в PPTX или проверка структуры слайдов и наличия заметок."""
+"""Сверка сумм, поиск чисел и проверка структуры слайдов PPTX."""
 
 import argparse
 import json
@@ -6,6 +6,7 @@ import posixpath
 import re
 import sys
 import zlib
+from decimal import Decimal
 from pathlib import Path
 from xml.etree import ElementTree as ET
 from zipfile import ZIP_DEFLATED, ZIP_STORED, BadZipFile, ZipFile
@@ -17,6 +18,11 @@ NUMBER = re.compile(
     r"(?P<num>(?:\d{1,3}(?:[ \xa0\u202f]\d{3})+|\d+)(?:[.,]\d+)?)"
     r"(?:\s*(?P<scale>тыс(?:яч[аи]?)?|млн|миллион(?:а|ов)?|млрд|миллиард(?:а|ов)?)\b)?",
     re.I,
+)
+FIND_NUMBER = re.compile(
+    r"(?<![\w+−-])(?<!\d[.,])[+−-]?"
+    r"(?:[0-9]{1,3}(?:[ \xa0\u202f][0-9]{3}(?!\d))+|[0-9]+)"
+    r"(?:[.,][0-9]+)?(?!\w|[.,]\d)"
 )
 
 
@@ -145,6 +151,36 @@ def structure(path):
         yield blocks, pictures, has_notes
 
 
+def decimal_value(raw):
+    return Decimal("".join(raw.split()).replace(",", ".").replace("−", "-"))
+
+
+def block_numbers(block):
+    for paragraph in block.iterfind(".//{*}p"):
+        # Соседние фрагменты одного числа могут иметь разный шрифт.
+        text = "".join((run.findtext("{*}t") or "") if run.tag.endswith("}r") else "\n"
+                       for run in paragraph)
+        for match in FIND_NUMBER.finditer(text):
+            if match.end() - match.start() <= 64:
+                yield decimal_value(match[0])
+
+
+def find_numbers(path, query):
+    """Точные значения без пересчёта единиц. Храним только номера слайдов."""
+    values = [decimal_value(raw) for raw in query]
+    found = {value: ([], []) for value in values}
+    for index, parts in enumerate(slides(path, include_notes=True), 1):
+        for side, root in enumerate(parts):
+            if root is None:
+                continue
+            # В заметках пропускаем колонтитулы и номер слайда.
+            blocks = text_blocks(root) if side else (root,)
+            hits = {n for block in blocks for n in block_numbers(block) if n in found}
+            for n in hits:
+                found[n][side].append(index)
+    return [found[value] for value in values]
+
+
 def tables(path):
     """Таблицы DrawingML в слайдах. Считаем сетку, не выводя содержимое ячеек."""
     for root, _ in slides(path):
@@ -167,8 +203,20 @@ def main(argv=None):
     mode.add_argument("--facts", type=Path, default=DEFAULT_FACTS, help="файл сумм для сверки")
     mode.add_argument("--structure", action="store_true", help="посчитать блоки и картинки, проверить наличие заметок")
     mode.add_argument("--tables", action="store_true", help="найти таблицы PowerPoint и показать размеры сетки")
+    # После --find идут только числа, в том числе отрицательные дроби вроде -2,5.
+    mode.add_argument("--find", nargs=argparse.REMAINDER, help="найти до 32 чисел в слайдах и заметках")
     args = parser.parse_args(argv)
     try:
+        if args.find is not None:
+            if not 1 <= len(args.find) <= 32 or any(
+                len(s) > 32 or not re.fullmatch(r"[+−-]?[0-9]+(?:[.,][0-9]+)?", s) for s in args.find
+            ):
+                print("Введите до 32 чисел по 32 знака. Для дробей используйте запятую или точку.", file=sys.stderr)
+                return 2
+            for value, pair in zip(args.find, find_numbers(args.pptx, args.find)):
+                body, notes = (", ".join(map(str, pages)) or "нет" for pages in pair)
+                print(f"{value} | на слайдах — {body} | в заметках — {notes}")
+            return 0
         if args.tables:
             pages = list(tables(args.pptx))
             for page, items in enumerate(pages, 1):
@@ -193,7 +241,8 @@ def main(argv=None):
         found = scan(args.pptx, (f["rub"] for f in facts))
     except (OSError, ValueError, TypeError, KeyError, BadZipFile, ET.ParseError,
             RuntimeError, EOFError, zlib.error):
-        files = "PPTX и размер презентации" if args.structure or args.tables else "PPTX, размер презентации и файл фактов"
+        files = ("PPTX и размер презентации" if args.structure or args.tables or args.find
+                 else "PPTX, размер презентации и файл фактов")
         print(f"Ошибка чтения. Проверьте {files}.", file=sys.stderr)
         return 2
     for fact in facts:

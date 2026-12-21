@@ -12,6 +12,8 @@
 ## Как проверить перенос данных из PDF, Word, текста и таблицы
 
 - [PDF в PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/pdf.md) — два способа получить слайды и проверить наличие в них текста и заметок.
+- [Как сделать презентацию в Gamma и Внятно.про и проверить цифры](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/gamma.md) — одно задание, два варианта отчёта, проверка выводов и поиск чисел в тексте слайдов и заметках через `--find`.
+- [Попробовать задание во Внятно.про](https://vnyatno.pro/gamma) — исправьте данные за март, сверьте итог и скопируйте задание для Gamma.
 - [Из Gamma в PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/powerpoint.md#как-перенести-презентацию-из-gamma-в-powerpoint) — как выгрузить PPTX и найти таблицы на слайдах с помощью локальной команды `--tables`.
 - [Сравнение Gamma с Внятно.про](https://vnyatno.pro/alternativy/gamma) — импорт Word, PDF и PowerPoint, просмотр, правки и условия скачивания.
 - [Исходный PDF](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-review.pdf) и [результат конвертации PPTX](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-review.pptx) — две страницы одного учебного отчёта.

@@ -68,6 +68,57 @@ class CheckTests(unittest.TestCase):
             status = check.main([str(self.pptx), "--tables"])
         return status, output.getvalue()
 
+    def run_find(self, *numbers):
+        output = io.StringIO()
+        with redirect_stdout(output), redirect_stderr(output):
+            status = check.main([str(self.pptx), "--find", *numbers])
+        return status, output.getvalue()
+
+    def test_find_numbers_in_slides_and_notes(self):
+        first = slide("Образец 2024. 24,8 и 0,24. 24 000. 83 и 83. Доля 92,", "20%.")
+        # Два абзаца рядом не должны давать 97,8.
+        split = block("9</a:t></a:r></a:p><a:p><a:r><a:t>7,8")
+        second = part("sld", block("24") + block("83 и 29", "a:tc") + block("−88") + split)
+        self.build(first, second)
+        with ZipFile(self.pptx, "a", ZIP_DEFLATED) as z:
+            for slide_id, text in [(2, "24 и 97.8%"), (1, "88")]:
+                z.writestr(f"ppt/slides/_rels/slide{slide_id}.xml.rels",
+                           f'<Relationships><Relationship Id="n" Type="r/notesSlide" '
+                           f'Target="../notesSlides/notesSlide{slide_id + 5}.xml"/></Relationships>')
+                notes = block("92,2", placeholder="sldNum") + block(text, placeholder="body")
+                z.writestr(f"ppt/notesSlides/notesSlide{slide_id + 5}.xml", part("notes", notes))
+        code, output = self.run_find("24", "83", "92,2", "29", "88", "97,8")
+        self.assertEqual(code, 0)
+        self.assertEqual(output.splitlines(), [
+            "24 | на слайдах — 2 | в заметках — 1",
+            "83 | на слайдах — 1, 2 | в заметках — нет",
+            "92,2 | на слайдах — 1 | в заметках — нет",
+            "29 | на слайдах — 2 | в заметках — нет",
+            "88 | на слайдах — нет | в заметках — 2",
+            "97,8 | на слайдах — нет | в заметках — 1",
+        ])
+
+    def test_find_in_native_table_and_pdf_export(self):
+        case = Path(__file__).with_name("case")
+        self.pptx = case / "quarter-table.pptx"
+        self.assertEqual(self.run_find("4130000"), (0, "4130000 | на слайдах — 1 | в заметках — нет\n"))
+        self.pptx = case / "quarter-review.pptx"
+        self.assertEqual(self.run_find("110", "160", "160000"), (0,
+                         "110 | на слайдах — нет | в заметках — 2\n"
+                         "160 | на слайдах — нет | в заметках — 1\n"
+                         "160000 | на слайдах — нет | в заметках — нет\n"))
+
+    def test_find_limits_and_no_partial_output(self):
+        self.build(slide("−24.80"), slide("83"))
+        self.assertEqual(self.run_find("-24,8"), (0, "-24,8 | на слайдах — 1 | в заметках — нет\n"))
+        for args in [[], ["24"] * 33, ["1" * 33], ["NaN"], ["23.4.5"], ["1e9"], ["92%"]]:
+            self.assertEqual(self.run_find(*args)[0], 2)
+        self.assertEqual(self.run_find("777"), (0, "777 | на слайдах — нет | в заметках — нет\n"))
+        self.build(slide("24"), "<bad")
+        code, output = self.run_find("24")
+        self.assertEqual(code, 2)
+        self.assertNotIn("24", output)
+
     def test_table_shape_order_and_privacy(self):
         def row(*values):
             return "<a:tr>" + "".join(block(v, "a:tc").replace("p:txBody", "a:txBody") for v in values) + "</a:tr>"
@@ -173,4 +224,5 @@ class CheckTests(unittest.TestCase):
                                f'<Relationships><Relationship Id="n" Type="r/notesSlide" Target="{target}"/></Relationships>')
                     z.writestr("ppt/" + target.removeprefix("../"), content)
                 self.assertEqual(self.run_structure()[0], 2)
+                self.assertEqual(self.run_find("1")[0], 2)
                 self.assertEqual(self.run_check(1, 2)[0], 0)
