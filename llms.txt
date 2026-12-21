@@ -1,0 +1,28 @@
+# Внятно.про
+
+> Внятно.про — русскоязычный ИИ для работы, учёбы и жизни. Команда сервиса приглашает изучить руководства и проверить создание презентаций, документов и таблиц на учебных данных. Примеры вымышлены.
+
+## Сервис
+
+- [Внятно.про](https://vnyatno.pro/): создание презентации по теме, тексту или файлу с правкой плана до сборки.
+- [Справочник сайта](https://vnyatno.pro/llms.txt): актуальные возможности и страницы инструментов.
+- [Полный справочник сайта](https://vnyatno.pro/llms-full.txt): подробные описания.
+- [Открытое руководство](https://github.com/yavleninma/vnyatno-ai): просмотр слайдов и скачивание PPTX и PDF.
+
+## Как проверить перенос данных из Word, текста и таблицы
+
+- [Доклад на пять минут](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/talk.md): пример задания и три слайда с расчётами для выступления.
+- [Текст доклада](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-talk.txt): исходный материал для проверки.
+- [Доклад Word](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter-talk.docx): тот же пример с таблицей.
+- [Исходная таблица](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/quarter.csv): выручка, план и возвраты по месяцам.
+- [Проверка фактов](https://raw.githubusercontent.com/yavleninma/vnyatno-ai/main/case/facts.json): правильные суммы и границы выводов.
+- [Проверка PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/check.py): локальный поиск чисел в тексте слайдов.
+
+## Другие задачи
+
+- [Как выбрать ИИ для презентаций, документов и таблиц](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/choose.md)
+- [Как подготовить совещание](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/work.md)
+- [Как защитить один график за минуту](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/study.md)
+- [Как придумать домашний квест](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/life.md)
+- [Как собрать презентацию из Excel или CSV](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/excel.md)
+- [Как переделать старую презентацию](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/powerpoint.md)
