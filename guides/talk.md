@@ -6,7 +6,9 @@
 
 ## Как создать презентацию по тексту доклада за три шага
 
-1. [Загрузите Word в Внятно.про](https://vnyatno.pro/instrumenty/prezentaciya-iz-dokumenta?utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=word) или [вставьте текст доклада](https://vnyatno.pro/instrumenty/prezentaciya-iz-teksta?utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=talk). Учебные данные вымышлены. Для упражнения достаточно одного формата.
+В этом упражнении понадобится доклад о выручке за второй квартал. Если в форме нажать «Прикрепить пример DOCX», откроется отчёт о лидах за первый квартал. Для него есть [отдельный разбор на пяти слайдах](https://vnyatno.pro/blog/kak-sokratit-otchet-word-do-pyati-slaydov?utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=talk_word_sample).
+
+1. [Загрузите во Внятно.про скачанный файл quarter-talk.docx](https://vnyatno.pro/instrumenty/prezentaciya-iz-dokumenta?utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=word) или [вставьте текст доклада](https://vnyatno.pro/instrumenty/prezentaciya-iz-teksta?utm_source=github&utm_medium=referral&utm_campaign=vnyatno_ai&utm_content=talk). Учебные данные вымышлены. Для упражнения достаточно одного формата.
 2. Добавьте задание из блока ниже и нажмите «Составить план». Проверьте, что уже в первом заголовке есть результат квартала. Если план начинается с истории компании, поменяйте заголовок до сборки.
 3. Утвердите план, откройте слайды и сверьте подписи к числам. Отрепетируйте выступление с таймером по таблице ниже.
 
