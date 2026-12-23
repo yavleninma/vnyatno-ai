@@ -12,6 +12,7 @@
 ## Как проверить перенос данных из PDF, Word, текста и таблицы
 
 - [Как выбрать нейросеть для презентаций по Word и PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/word-and-pptx-test.md) — два исходника, задания для сравнения сервисов и два примера команды Внятно.про. Проверка заметок, редактируемой таблицы и задания для обучения сотрудников.
+- [Сокращение PowerPoint до одного слайда для директора](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/word-and-pptx-test.md#как-проверить-сокращение-powerpoint-до-одного-слайда) — учебный PPTX на три слайда, исходная таблица и сумма, известная только из заметок. Как отличить содержательный слайд от обложки и сверить расчёт без PowerPoint.
 
 - [Создать презентацию с ИИ по переписке](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/client-brief.md) — [текст задания](https://github.com/yavleninma/vnyatno-ai/blob/main/case/client-brief.txt), пример трёх слайдов и проверка последнего уточнения заказчика.
 - [PDF в PowerPoint](https://github.com/yavleninma/vnyatno-ai/blob/main/guides/pdf.md) — два способа получить слайды и проверить наличие в них текста и заметок.
